@@ -2,7 +2,7 @@ from pathlib import Path
 import unittest
 
 from src.evaluator import build_report, build_summary, build_triage_report, build_tuning_plan, evaluate_alerts, load_lines
-from src.rule_engine import load_rules, run_rules
+from src.rule_engine import Alert, Rule, load_rules, run_rules
 from src.tuning_suggestions import build_suggestions
 
 
@@ -29,6 +29,16 @@ class RuleTuningTests(unittest.TestCase):
 
     def test_report_is_markdown(self) -> None:
         self.assertIn("Rule Tuning Report", build_report([], []))
+
+    def test_report_escapes_untrusted_log_lines(self) -> None:
+        line = "expected=false failed password `x` | [a](b) <script> & \\ \nnext"
+        report = build_report(evaluate_alerts([Alert("brute-force", "medium", line, False)]), [])
+
+        self.assertIn("\\`x\\` \\| \\[a\\](b) &lt;script&gt; &amp; \\\\  next", report)
+        self.assertNotIn("<script>", report)
+
+    def test_rule_without_patterns_matches_nothing(self) -> None:
+        self.assertEqual([], run_rules(["any line"], [Rule("empty", "empty", "low", [])]))
 
     def test_builds_summary_plan_and_triage(self) -> None:
         rules = load_rules(sorted((ROOT / "rules").glob("*.yaml")))

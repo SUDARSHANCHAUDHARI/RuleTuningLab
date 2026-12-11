@@ -65,6 +65,7 @@ def run_rules(lines: list[str], rules: list[Rule]) -> list[Alert]:
     for line in lines:
         lower = line.lower()
         for rule in rules:
-            if all(pattern in lower for pattern in rule.contains):
+            # A rule with no patterns must not match every line.
+            if rule.contains and all(pattern in lower for pattern in rule.contains):
                 alerts.append(Alert(rule.rule_id, rule.severity, line, expected_alert(line)))
     return alerts

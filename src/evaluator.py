@@ -33,6 +33,13 @@ def noise_grade(false_positive_rate: float) -> str:
     return "clean"
 
 
+def md_escape(text: str) -> str:
+    """Escape untrusted log text so it cannot inject Markdown or HTML into a report."""
+    text = text.replace("\r", " ").replace("\n", " ")
+    text = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return "".join("\\" + char if char in "\\`|[]" else char for char in text)
+
+
 def load_lines(paths: list[Path]) -> list[str]:
     lines: list[str] = []
     for path in paths:
@@ -139,7 +146,7 @@ def build_report(evaluations: list[Evaluation], suggestions: list[Suggestion]) -
         )
         if item.false_positive_examples:
             lines.append("False positive examples:")
-            lines.extend([f"- `{example}`" for example in item.false_positive_examples])
+            lines.extend([f"- {md_escape(example)}" for example in item.false_positive_examples])
             lines.append("")
     lines.extend(["## Suggestions", ""])
     for suggestion in suggestions or [Suggestion("none", "No tuning needed", "info")]:
