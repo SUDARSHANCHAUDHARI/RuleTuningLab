@@ -72,11 +72,10 @@ python3 main.py --rules rules/*.yaml --logs data/noisy-alerts.log data/clean-ale
 
 Generated outputs in `reports/`:
 
-- `evaluations.json` — per-rule precision, FPR, noise grade
-- `suggestions.json` — ranked tuning suggestions
+- `evaluation.json` — per-rule precision, FPR, noise grade
 - `tuning-plan.json` — actionable tuning plan
 - `summary.json` — counts and noise overview
-- `report.md` — Markdown tuning report
+- `tuning-report.md` — Markdown tuning report
 - `triage.md` — analyst triage checklist
 
 ## Project Structure
