@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ruletuninglab"
-version = "1.0.0"
+version = "1.0.2"
 description = "Detection tuning lab that measures false positives and suggests rule improvements from labeled logs"
 readme = "README.md"
 license = { file = "LICENSE" }
