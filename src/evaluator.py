@@ -183,6 +183,11 @@ def main() -> None:
     parser.add_argument("--plan-out", type=Path, default=Path("reports/tuning-plan.json"))
     parser.add_argument("--triage-out", type=Path, default=Path("reports/triage.md"))
     args = parser.parse_args()
+    for path in (*args.logs, *args.rules):
+        if path.is_dir() or not path.exists():
+            parser.error(f"input file not found: {path}")
+    if not args.rules:
+        parser.error("no rule files found in rules/; pass --rules")
 
     alerts = run_rules(load_lines(args.logs), load_rules(args.rules))
     evaluations = evaluate_alerts(alerts)
